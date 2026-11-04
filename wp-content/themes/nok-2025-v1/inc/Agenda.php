@@ -989,7 +989,7 @@ class Agenda {
 			'postal_code' => $postal_code,
 			'city'        => $city,
 			'phone'       => trim( (string) get_post_meta( $post->ID, 'locatie_telefoonnummer', true ) ),
-			'email'       => trim( (string) get_post_meta( $post->ID, 'locatie__e_mail', true ) ?? (string) get_post_meta( $post->ID, 'locatie_e_mail', true ) ), //typo by indicia
+			'email'       => trim( (string) get_post_meta( $post->ID, 'locatie__e_mail', true ) ) ?: trim( (string) get_post_meta( $post->ID, 'locatie_e_mail', true ) ), //typo by indicia
 			'maps_url'    => trim( (string) get_post_meta( $post->ID, 'locatie_google_maps_link', true ) ),
 		];
 	}

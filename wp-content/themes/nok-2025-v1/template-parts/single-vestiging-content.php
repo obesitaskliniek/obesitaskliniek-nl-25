@@ -60,8 +60,12 @@ $opening_hours  = $post_meta['_opening_hours'][0] ?? '';
                         <address>
                             <span class="nok-layout-flex-row street" id="street"><?= esc_html( $street ) ?> <?= esc_html( $housenumber ) ?></span>
                             <span class="nok-layout-flex-row postal-code" id="zipcode"><?= esc_html( $postal_code ) ?> <?= esc_html( $city ) ?></span>
+                            <?php if ( $phone ) : ?>
                             <span class="nok-layout-flex-row phone" id="phone"><?= Assets::getIcon('ui_telefoon') ;?> <a href="tel:<?= esc_attr( $phone ) ?>" class="nok-hyperlink"><?= esc_html( $phone ); ?></a></span>
+                            <?php endif; ?>
+                            <?php if ( $email ) : ?>
                             <span class="nok-layout-flex-row email" id="email"><?= Assets::getIcon('ui_email') ;?> <a href="mailto:<?= esc_attr( $email ); ?>" class="nok-hyperlink"><?= esc_html( $email ); ?></a></span>
+                            <?php endif; ?>
                         </address>
                     </div>
                     <a href="#nok-contactformulier" role="button" class="nok-button nok-justify-self-stretch nok-bg-darkblue nok-text-contrast" tabindex="0">
