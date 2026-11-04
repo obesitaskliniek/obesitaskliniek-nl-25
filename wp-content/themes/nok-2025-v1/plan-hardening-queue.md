@@ -78,6 +78,8 @@ if ( ! $post || $post->post_type !== 'voorlichting' || $post->post_status !== 'p
 if ( empty( Helpers::setup_hubspot_metadata( $post->ID )['open'] ) ) { /* failure */ }
 ```
 
+**Also fix while here:** on `/aanmelden` the patient can't see why a registration was refused. The message sits on the Voorlichting ID field, which has hidden visibility, so it's invisible unless the form's validation summary is on. Check that setting in the GF admin, then set the reason through `gform_validation_message_1` or show it next to the selector.
+
 **Test (real submits):** an open event on its page, an open event through `/aanmelden`, and an event set to `vol` while the tab is open. Check the entry and the HubSpot feed for the open case. A bug here blocks all registrations, so test straight after upload.
 
 **Back out:** restore the old check.
@@ -199,6 +201,9 @@ Needs a real browser and keyboard.
 
 Details in order of value:
 
+- `PostTypes.php:821-852`: a kennisbank article whose slug equals any category slug can't be opened; its permalink shows the category archive with a 200. No collision today (127 articles, 14 categories), but a one-word title such as "Voeding" is enough. Rewrite only when the URL's parent path matches `get_term_hierarchy_path( $term )`.
+- GF form 1, fields 16 and 17: the label reads "Moet hoeveel personen kom je?", probably meant as "Met hoeveel". GF admin, not theme code.
+- Questionnaire with a `select` question: pressing Enter now always goes to `advance()`. Check in Firefox that Enter on an open select still picks the option. The live quickscan has no select.
 - `single-vestiging.php` and five sibling templates: a trashed layout gives a blank 200 page. `404.php:16-28` has the right pattern.
 - `nok-bmi-calculator.mjs`: `calculate(1.75, 92)` reports BMI 300408 with "komt u in aanmerking" and no warning. Validate height and weight bounds. The quickscan now shows an error for this case; the calculator doesn't.
 - `src/blocks/nok-chart/index.js:91-104`: pasting a table with a top-left header shifts values one column. These charts can show clinical outcomes.

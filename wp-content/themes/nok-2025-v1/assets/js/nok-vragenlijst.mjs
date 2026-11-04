@@ -152,11 +152,12 @@ class VragenlijstEngine {
 
         if (q.type === 'checkbox' && q.required !== false && answer !== true) return false;
 
-        if ((q.type === 'number' || q.type === 'bmi') && q.validation) {
-            const num = Number(answer);
+        if (q.type === 'number' || q.type === 'bmi') {
+            // Same parser as the rules: a value they can't read must not get this far.
+            const num = toRuleNumber(answer);
             if (isNaN(num)) return false;
-            if (q.validation.min !== undefined && num < q.validation.min) return false;
-            if (q.validation.max !== undefined && num > q.validation.max) return false;
+            if (q.validation?.min !== undefined && num < q.validation.min) return false;
+            if (q.validation?.max !== undefined && num > q.validation.max) return false;
         }
 
         return true;
@@ -179,10 +180,18 @@ class VragenlijstEngine {
             return 'Dit veld is verplicht';
         }
 
-        if ((q.type === 'number' || q.type === 'bmi') && q.validation && answer !== undefined && answer !== '') {
-            const num = Number(answer);
+        if ((q.type === 'number' || q.type === 'bmi') && answer !== undefined && answer !== '') {
+            const num = toRuleNumber(answer);
             if (isNaN(num)) return 'Vul een geldig nummer in';
-            if (q.validation.error) return q.validation.error;
+
+            const {min, max, error} = q.validation || {};
+            const tooLow = min !== undefined && num < min;
+            const tooHigh = max !== undefined && num > max;
+            if (tooLow || tooHigh) {
+                if (error) return error;
+                if (min !== undefined && max !== undefined) return `Vul een waarde in tussen ${min} en ${max}`;
+                return tooLow ? `Vul een waarde in van minimaal ${min}` : `Vul een waarde in van maximaal ${max}`;
+            }
         }
 
         return null;
