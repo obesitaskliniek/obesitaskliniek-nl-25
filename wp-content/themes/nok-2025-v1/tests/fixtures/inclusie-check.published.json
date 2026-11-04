@@ -1,0 +1,253 @@
+{
+  "settings": {
+    "show_progress": true,
+    "allow_back": true,
+    "start_button_text": "Start de check",
+    "submit_button_text": "Bekijk resultaat",
+    "skip_intro": true
+  },
+  "questions": [
+    {
+      "id": "q_bmi",
+      "type": "bmi",
+      "label": "Wat is je BMI?",
+      "help": "Vul je lengte en gewicht in, en we berekenen je BMI. Je mag je hoogste gewicht van de afgelopen 5 jaar invullen.",
+      "required": true,
+      "validation": {
+        "min": 10,
+        "max": 80,
+        "error": "Vul een geldig BMI in (10-80)"
+      },
+      "branch": {
+        "op": "<",
+        "value": "27",
+        "action": "skip_to",
+        "target": "r_not_eligible"
+      }
+    },
+    {
+      "id": "q_diabetes",
+      "type": "radio",
+      "label": "Heb je diabetes type 2?",
+      "options": [
+        {
+          "value": "ja",
+          "label": "Ja"
+        },
+        {
+          "value": "nee",
+          "label": "Nee"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "q_bloeddruk",
+      "type": "radio",
+      "label": "Heb je een hoge bloeddruk?",
+      "options": [
+        {
+          "value": "ja",
+          "label": "Ja"
+        },
+        {
+          "value": "nee",
+          "label": "Nee"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "q_gewrichtsklachten",
+      "type": "radio",
+      "label": "Heb je gewrichtsklachten?",
+      "options": [
+        {
+          "value": "ja",
+          "label": "Ja"
+        },
+        {
+          "value": "nee",
+          "label": "Nee"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "q_osas",
+      "type": "radio",
+      "label": "Heb je slaapapneu (OSAS)?",
+      "options": [
+        {
+          "value": "ja",
+          "label": "Ja"
+        },
+        {
+          "value": "nee",
+          "label": "Nee"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "q_andere_aandoening",
+      "type": "radio",
+      "label": "Heb je een andere aandoening?",
+      "options": [
+        {
+          "value": "ja",
+          "label": "Ja"
+        },
+        {
+          "value": "nee",
+          "label": "Nee"
+        }
+      ],
+      "required": true,
+      "help": "Zoals jicht, hoog cholesterol, astma, zuurbranden, atrose, of een middenrif-breuk?"
+    }
+  ],
+  "results": [
+    {
+      "id": "r_eligible",
+      "condition": {
+        "match": "any",
+        "rules": [
+          {
+            "question": "q_bmi",
+            "op": ">=",
+            "value": 40
+          },
+          {
+            "match": "all",
+            "rules": [
+              {
+                "question": "q_bmi",
+                "op": ">=",
+                "value": 35
+              },
+              {
+                "match": "any",
+                "rules": [
+                  {
+                    "question": "q_diabetes",
+                    "op": "==",
+                    "value": "ja"
+                  },
+                  {
+                    "question": "q_bloeddruk",
+                    "op": "==",
+                    "value": "ja"
+                  },
+                  {
+                    "question": "q_gewrichtsklachten",
+                    "op": "==",
+                    "value": "ja"
+                  },
+                  {
+                    "question": "q_osas",
+                    "op": "==",
+                    "value": "ja"
+                  },
+                  {
+                    "question": "q_andere_aandoening",
+                    "op": "==",
+                    "value": "ja"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Je komt mogelijk in aanmerking",
+      "body": "<p>Je hebt mogelijk een verhoogd gezondheidsrisico door obesitas en komt waarschijnlijk in aanmerking voor een behandeling. Deze behandeling wordt vergoed door de zorgverzekering.​​</p>\n<p>Laat je gegevens achter om te bespreken wat we in jouw situatie kunnen betekenen.​</p>",
+      "style": "positive",
+      "end_action": "form",
+      "gravity_form_id": 7
+    },
+    {
+      "id": "r_not_eligible",
+      "condition": "default",
+      "title": "Je komt helaas niet in aanmerking",
+      "body": "<p>Op basis van uw antwoorden kom je op dit moment <em>niet</em> in aanmerking voor een behandeling bij de Nederlandse Obesitas Kliniek.</p><p>De criteria voor een chirurgische behandeling zijn een BMI van 40 of hoger, of een BMI van 35 of hoger in combinatie met een obesitas-gerelateerde aandoening.</p><p>Heb je nog vragen? Neem gerust contact met ons op.</p>",
+      "cta_text": "Neem contact op",
+      "cta_url": "/contact/",
+      "style": "neutral"
+    },
+    {
+      "id": "r_nokclinics",
+      "condition": {
+        "match": "any",
+        "rules": [
+          {
+            "match": "all",
+            "rules": [
+              {
+                "question": "q_bmi",
+                "op": ">=",
+                "value": "27"
+              },
+              {
+                "match": "any",
+                "rules": [
+                  {
+                    "question": "q_diabetes",
+                    "op": "==",
+                    "value": "ja"
+                  },
+                  {
+                    "question": "q_bloeddruk",
+                    "op": "==",
+                    "value": "ja"
+                  },
+                  {
+                    "question": "q_gewrichtsklachten",
+                    "op": "==",
+                    "value": "ja"
+                  },
+                  {
+                    "question": "q_osas",
+                    "op": "==",
+                    "value": "ja"
+                  },
+                  {
+                    "question": "q_andere_aandoening",
+                    "op": "==",
+                    "value": "ja"
+                  }
+                ]
+              },
+              {
+                "question": "",
+                "op": "<",
+                "value": "35"
+              }
+            ]
+          },
+          {
+            "match": "all",
+            "rules": [
+              {
+                "question": "q_bmi",
+                "op": ">=",
+                "value": "30"
+              },
+              {
+                "question": "q_bmi",
+                "op": "<",
+                "value": "40"
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Je komt in aanmerking voor NOK Clinics",
+      "body": "<p>Je komt niet in aanmerking voor een maagverkleinende operatie, maar een behandeling met medicatie is wel mogelijk. Daarvoor verwijzen we je graag naar NOK Clinics.</p>",
+      "style": "positive",
+      "end_action": "button",
+      "cta_text": "Naar NOK Clinics",
+      "cta_url": "https://www.nokclinics.nl"
+    }
+  ]
+}

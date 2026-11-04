@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "test": "node --test --test-timeout=30000 tests/*.test.mjs",
     "postbuild": "xcopy build\\*.* . /E /H /Y",
     "build": "wp-scripts build --output-path=build",
     "start": "wp-scripts start --output-path=build",
@@ -22,6 +23,7 @@
     "csso": "^5.0.5",
     "csso-cli": "^4.0.2",
     "google-closure-compiler": "^20240317.0.0",
+    "jsdom": "^26.1.0",
     "postcss": "^8.5.15",
     "postcss-cli": "^11.0.0",
     "sass": "^1.100.0",
