@@ -87,6 +87,18 @@ export function destroy(elements) {
 // DATEPICKER INSTANCE CLASS
 // ============================================================================
 
+/**
+ * Parse a YYYY-MM-DD string as a local calendar day. new Date('2026-04-01') is
+ * UTC midnight, which is the previous day for anyone west of UTC.
+ *
+ * @param {string} value - Date string
+ * @returns {Date}
+ */
+function parseLocalDate(value) {
+    const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    return parts ? new Date(+parts[1], +parts[2] - 1, +parts[3]) : new Date(value);
+}
+
 class DatepickerInstance {
     /**
      * @param {HTMLElement} trigger - The trigger button element
@@ -99,7 +111,7 @@ class DatepickerInstance {
 
         // Parse initial value or default to today
         const initialValue = trigger.dataset.value;
-        this.selectedDate = initialValue ? new Date(initialValue) : new Date();
+        this.selectedDate = initialValue ? parseLocalDate(initialValue) : new Date();
         this.viewDate = new Date(this.selectedDate);
 
         // Callback URL pattern (for server-side navigation)
@@ -280,12 +292,12 @@ class DatepickerInstance {
 
         // Navigation buttons
         this.popup.querySelector(`.${CSS_PREFIX}__nav--prev`).addEventListener('click', () => {
-            this.viewDate.setMonth(this.viewDate.getMonth() - 1);
+            this.viewDate.setMonth(this.viewDate.getMonth() - 1, 1); // Day 1: Jan 30 + 1 month must not overflow to March
             this._renderCalendar();
         }, {signal});
 
         this.popup.querySelector(`.${CSS_PREFIX}__nav--next`).addEventListener('click', () => {
-            this.viewDate.setMonth(this.viewDate.getMonth() + 1);
+            this.viewDate.setMonth(this.viewDate.getMonth() + 1, 1);
             this._renderCalendar();
         }, {signal});
 
@@ -294,7 +306,7 @@ class DatepickerInstance {
         calendarContainer.addEventListener('click', (e) => {
             const dayBtn = e.target.closest(`.${CSS_PREFIX}__day`);
             if (dayBtn && !dayBtn.disabled && dayBtn.dataset.date) {
-                const date = new Date(dayBtn.dataset.date);
+                const date = parseLocalDate(dayBtn.dataset.date);
                 this.select(date);
             }
         }, {signal});
@@ -326,7 +338,7 @@ class DatepickerInstance {
         const focusedDay = this.popup.querySelector(`.${CSS_PREFIX}__day:focus`);
         if (!focusedDay) return;
 
-        const currentDate = new Date(focusedDay.dataset.date);
+        const currentDate = parseLocalDate(focusedDay.dataset.date);
         let newDate = new Date(currentDate);
         let handled = false;
 

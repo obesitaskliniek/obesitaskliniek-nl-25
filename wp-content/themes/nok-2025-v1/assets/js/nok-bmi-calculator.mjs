@@ -283,7 +283,8 @@ function healthyWeightRange(height, cutoffs = [18.5, 25], currentWeight = null) 
 function classify(bmi) {
     const cutoffs = CUTOFFS.adults;
 
-    let index = cutoffs.findIndex(cutoff => bmi <= cutoff);
+    // Bands are half-open: exactly 30 is obesitas, matching the >= in checkTreatmentEligibility.
+    let index = cutoffs.findIndex(cutoff => bmi < cutoff);
     if (index === -1) index = cutoffs.length;
 
     return {
@@ -344,7 +345,7 @@ function getChildCutoffs(age, gender) {
  * @private
  */
 function mapToBMIColorIndex(bmi) {
-    const index = CUTOFFS.adults.findIndex(cutoff => cutoff >= bmi);
+    const index = CUTOFFS.adults.findIndex(cutoff => bmi < cutoff);
     return index === -1 ? CUTOFFS.adults.length : index;
 }
 

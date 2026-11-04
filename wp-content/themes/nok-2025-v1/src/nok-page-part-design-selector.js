@@ -863,7 +863,7 @@ function DesignSlugPanel() {
         }
     };
 
-    function cleanCustomFields(currentTemplate, retainCurrent = false) {
+    function cleanCustomFields(retainCurrent = false) {
         const fieldsToDelete = [];
 
         for (const key in meta) {

@@ -23,6 +23,22 @@ const MAX_DEPTH = 8;
 const MAX_RULES_PER_GROUP = 50;
 
 /**
+ * Read a rule operand as a number, accepting a Dutch decimal comma.
+ *
+ * Stricter than Number(): blank, whitespace, "1e5" and "35plus" are not numbers here.
+ *
+ * @param {*} value - Answer or rule value
+ * @returns {number} The number, or NaN if the value isn't a plain number
+ */
+function toRuleNumber(value) {
+    if (typeof value === 'boolean') return value ? 1 : 0;
+    if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+    if (typeof value !== 'string') return NaN;
+    const text = value.trim().replace(',', '.');
+    return /^-?\d+(\.\d+)?$/.test(text) ? parseFloat(text) : NaN;
+}
+
+/**
  * Evaluate a structured rule against an answers map.
  *
  * Supports leaf rules (question/op/value) and group rules (match: all/any
@@ -35,32 +51,34 @@ const MAX_RULES_PER_GROUP = 50;
  * @returns {boolean} Whether the rule matches
  */
 function evaluateRule(rule, answers, depth = 0) {
-    if (depth > MAX_DEPTH) return false;
+    if (depth > MAX_DEPTH || !rule || typeof rule !== 'object') return false;
 
     // Leaf rule: compare a question's answer to a value
     if (rule.question) {
         const answer = answers[rule.question];
         if (answer === undefined) return false;
 
-        const a = Number(answer), v = Number(rule.value);
-        const useNumeric = !isNaN(a) && !isNaN(v);
-        const left = useNumeric ? a : String(answer);
-        const right = useNumeric ? v : String(rule.value);
+        // A rule with no comparison value is unfinished: blank must not act as 0.
+        if (rule.value === undefined || rule.value === null || String(rule.value).trim() === '') return false;
+
+        const a = toRuleNumber(answer), v = toRuleNumber(rule.value);
+        const numeric = !isNaN(a) && !isNaN(v);
 
         switch (rule.op) {
-            case '==': return left === right;
-            case '!=': return left !== right;
-            case '>':  return left > right;
-            case '>=': return left >= right;
-            case '<':  return left < right;
-            case '<=': return left <= right;
+            case '==': return numeric ? a === v : String(answer) === String(rule.value);
+            case '!=': return numeric ? a !== v : String(answer) !== String(rule.value);
+            case '>':  return numeric && a > v;
+            case '>=': return numeric && a >= v;
+            case '<':  return numeric && a < v;
+            case '<=': return numeric && a <= v;
             default:   return false;
         }
     }
 
     // Group rule: combine child rules with all/any
     if (rule.match && Array.isArray(rule.rules)) {
-        if (rule.rules.length > MAX_RULES_PER_GROUP) return false;
+        // [].every() is true: an empty group would otherwise match every patient.
+        if (rule.rules.length === 0 || rule.rules.length > MAX_RULES_PER_GROUP) return false;
         const fn = rule.match === 'all' ? 'every' : 'some';
         return rule.rules[fn](r => evaluateRule(r, answers, depth + 1));
     }
@@ -114,6 +132,10 @@ class VragenlijstEngine {
         this.answers[questionId] = value;
     }
 
+    clearAnswer(questionId) {
+        delete this.answers[questionId];
+    }
+
     /**
      * Check whether the current question has a valid answer to proceed.
      * @returns {boolean}
@@ -127,6 +149,8 @@ class VragenlijstEngine {
         if (answer === undefined || answer === '') {
             return q.required === false;
         }
+
+        if (q.type === 'checkbox' && q.required !== false && answer !== true) return false;
 
         if ((q.type === 'number' || q.type === 'bmi') && q.validation) {
             const num = Number(answer);
@@ -148,6 +172,10 @@ class VragenlijstEngine {
 
         const answer = this.answers[q.id];
         if ((answer === undefined || answer === '') && q.required !== false) {
+            return 'Dit veld is verplicht';
+        }
+
+        if (q.type === 'checkbox' && q.required !== false && answer !== true) {
             return 'Dit veld is verplicht';
         }
 
@@ -661,6 +689,12 @@ class VragenlijstRenderer {
                 heightInput.focus();
             }
         });
+
+        // Coming back to this question: height and weight aren't kept, so show the BMI that is.
+        if (hiddenInput.value) {
+            bmiValue.textContent = Number(hiddenInput.value).toFixed(1);
+            bmiResult.hidden = false;
+        }
     }
 
     // --- HTML builders ---
@@ -964,16 +998,29 @@ function initQuestionnaire(container) {
     };
 
     // --- Answer input handling ---
-    function onAnswerChange() {
+    function storeCurrentAnswer(q, answer) {
+        if (!q || q.type === 'info') return;
+        if (answer === undefined) {
+            engine.clearAnswer(q.id); // An emptied field withdraws the earlier answer.
+        } else {
+            engine.setAnswer(q.id, answer);
+        }
+    }
+
+    function onAnswerChange(e) {
         cancelAutoAdvance();
 
         const answer = renderer.getCurrentAnswer();
         const q = engine.getCurrentQuestion();
-        if (q && answer !== undefined) {
-            engine.setAnswer(q.id, answer);
-        }
+        storeCurrentAnswer(q, answer);
         renderer.hideError();
         renderer.updateNav();
+
+        // Next is disabled while a value is invalid, so say why once the field is left.
+        if (e?.type === 'change' && answer !== undefined && !engine.canAdvance()) {
+            const error = engine.getValidationError();
+            if (error) renderer.showError(error);
+        }
 
         // Update radio visual state
         if (q?.type === 'radio') {
@@ -1008,9 +1055,7 @@ function initQuestionnaire(container) {
         // Capture current answer
         const answer = renderer.getCurrentAnswer();
         const q = engine.getCurrentQuestion();
-        if (q && q.type !== 'info' && answer !== undefined) {
-            engine.setAnswer(q.id, answer);
-        }
+        storeCurrentAnswer(q, answer);
 
         if (!engine.canAdvance()) {
             const error = engine.getValidationError();
@@ -1058,14 +1103,14 @@ function initQuestionnaire(container) {
     // --- Keyboard: Enter advances ---
     container.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' || e.shiftKey) return;
+        // Only the wizard: the result screen can hold a Gravity Form that needs its own Enter.
+        if (renderer.wizard.hidden || !renderer.wizard.contains(e.target)) return;
         if (e.target.tagName === 'TEXTAREA') return;
         if (e.target.closest('a, button') && !e.target.closest('.nok-vragenlijst__next')) return;
 
-        if (engine.canAdvance()) {
-            e.preventDefault();
-            cancelAutoAdvance();
-            advance();
-        }
+        e.preventDefault();
+        cancelAutoAdvance();
+        advance(); // Reports the validation error if the answer can't be accepted.
     });
 
     // --- Popup close handler ---
