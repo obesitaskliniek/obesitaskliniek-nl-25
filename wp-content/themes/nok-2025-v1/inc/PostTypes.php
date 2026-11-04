@@ -515,7 +515,7 @@ class PostTypes {
 		}
 
 		$errors             = [];
-		$valid_types        = [ 'text', 'number', 'radio', 'select', 'checkbox', 'info' ];
+		$valid_types        = [ 'text', 'number', 'radio', 'select', 'checkbox', 'info', 'bmi' ];
 		$valid_styles       = [ 'positive', 'neutral', 'negative' ];
 		$valid_ops          = [ '==', '!=', '>', '>=', '<', '<=' ];
 		$valid_actions      = [ 'skip_to' ];

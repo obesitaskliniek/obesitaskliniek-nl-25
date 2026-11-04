@@ -16,7 +16,7 @@ $quote_block_button_style = $args['block_button_color'] ?? 'nok-bg-darkestblue n
          data-scroll-snapping="true" data-draggable="true" <?= $shuffle ? 'data-nok-shuffle' : '' ?>
          id="<?= $scroller_id; ?>" data-autoscroll="<?= $autoscroll; ?>" data-autoscroll-interval="10000">
         <?php foreach ( $quote_data as $quote ): ?>
-            <nok-square-block class="<?= $quote_block_style ?> nok-alpha-10 nok-p-3" data-shadow="true">
+            <nok-square-block class="<?= esc_attr( $quote_block_style ) ?> nok-alpha-10 nok-p-3" data-shadow="true">
                 <div class="nok-square-block__heading">
                     <h2>"<?= esc_html( Helpers::strip_all_quotes( $quote['quote'] ) ) ?>"</h2>
                 </div>

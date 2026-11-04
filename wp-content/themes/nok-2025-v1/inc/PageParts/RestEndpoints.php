@@ -178,6 +178,18 @@ class RestEndpoints {
 	}
 
 	/**
+	 * Permission check for routes that read or delete one page part's meta
+	 *
+	 * @param \WP_REST_Request $request Request with the id route parameter
+	 * @return bool Whether the current user may edit this page part
+	 */
+	public function can_edit_page_part( $request ): bool {
+		$post_id = (int) $request['id'];
+
+		return get_post_type( $post_id ) === 'page_part' && current_user_can( 'edit_post', $post_id );
+	}
+
+	/**
 	 * Register endpoint for pruning orphaned template field metadata
 	 *
 	 * @return void
@@ -186,9 +198,7 @@ class RestEndpoints {
 		register_rest_route('nok/v1', '/page-part/(?P<id>\d+)/prune-fields', [
 			'methods' => 'POST',
 			'callback' => [$this, 'prune_fields'],
-			'permission_callback' => function() {
-				return current_user_can('edit_posts');
-			},
+			'permission_callback' => [$this, 'can_edit_page_part'],
 			'args' => [
 				'retain_current' => [
 					'required' => false,
@@ -246,9 +256,7 @@ class RestEndpoints {
 		register_rest_route('nok/v1', '/page-part/(?P<id>\d+)/orphaned-fields', [
 			'methods'             => 'GET',
 			'callback'            => [$this, 'get_orphaned_fields'],
-			'permission_callback' => function() {
-				return current_user_can('edit_posts');
-			},
+			'permission_callback' => [$this, 'can_edit_page_part'],
 			'args'                => [
 				'id' => [
 					'required'          => true,
@@ -1032,10 +1040,10 @@ class RestEndpoints {
 
 		// Extract generic overrides (title/content)
 		$generic_overrides = [];
-		if ( isset( $overrides['_override_title'] ) && $overrides['_override_title'] !== '' ) {
+		if ( is_string( $overrides['_override_title'] ?? null ) && $overrides['_override_title'] !== '' ) {
 			$generic_overrides['_override_title'] = sanitize_text_field( $overrides['_override_title'] );
 		}
-		if ( isset( $overrides['_override_content'] ) && $overrides['_override_content'] !== '' ) {
+		if ( is_string( $overrides['_override_content'] ?? null ) && $overrides['_override_content'] !== '' ) {
 			$generic_overrides['_override_content'] = wp_kses_post( $overrides['_override_content'] );
 		}
 
@@ -1054,6 +1062,7 @@ class RestEndpoints {
 			foreach ( $custom_fields as $field ) {
 				if ( $field['page_editable']
 				     && isset( $overrides[ $field['meta_key'] ] )
+				     && is_string( $overrides[ $field['meta_key'] ] )
 				     && $overrides[ $field['meta_key'] ] !== '' ) {
 
 					$sanitize_callback                  = $this->meta_manager->get_sanitize_callback( $field['type'] );

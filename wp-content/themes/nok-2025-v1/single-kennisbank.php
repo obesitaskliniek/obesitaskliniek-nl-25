@@ -67,11 +67,11 @@ function nok_get_categories($as_title = false) : string {
                         Is je vraag niet beantwoord of wil je meer informatie over een bepaald
                         onderwerp?
                     </div>
-                    <a role="button" href="" class="nok-button nok-justify-self-start w-100
+                    <a role="button" href="<?= esc_url( home_url( '/kennisbank/veelgestelde-vragen/' ) ) ?>" class="nok-button nok-justify-self-start w-100
                  nok-bg-darkblue nok-text-contrast" tabindex="0">
                         Bekijk alle vragen <?= Assets::getIcon( 'ui_arrow-right-long', 'nok-text-yellow' ) ?>
                     </a>
-                    <a role="button" href="" class="nok-button nok-justify-self-start w-100
+                    <a role="button" href="<?= esc_url( home_url( '/contact/' ) ) ?>" class="nok-button nok-justify-self-start w-100
                  nok-bg-yellow nok-text-contrast" tabindex="0">
                         Neem contact op <?= Assets::getIcon( 'ui_telefoon', 'nok-text-darkblue' ) ?>
                     </a>

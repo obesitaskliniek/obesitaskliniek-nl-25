@@ -5,6 +5,16 @@ use NOK2025\V1\Colors;
 use NOK2025\V1\Helpers;
 use NOK2025\V1\Theme;
 
+// Internal tool: renders every page part, including live forms
+if ( ! current_user_can( 'edit_posts' ) ) {
+	global $wp_query;
+	$wp_query->set_404();
+	status_header( 404 );
+	nocache_headers();
+	include get_query_template( '404' );
+	exit;
+}
+
 add_filter('body_class', function($classes) {
     $classes[] = 'no-aos';
     return $classes;

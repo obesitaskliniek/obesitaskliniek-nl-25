@@ -14,7 +14,7 @@ use NOK2025\V1\Helpers;
 
 get_header('generic');
 
-$search_query  = get_search_query();
+$search_query  = get_search_query( false ); // Unescaped: every output below escapes for its own context
 $total_results = $wp_query->found_posts;
 
 // Post type filter — active type from query string

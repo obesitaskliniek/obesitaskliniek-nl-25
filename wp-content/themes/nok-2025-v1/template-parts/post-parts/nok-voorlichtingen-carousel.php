@@ -26,7 +26,13 @@ if ( ! empty( $args ) ) {
 
                         <!-- alle komende voorlichtingen, niet specifiek die van de huidige vestiging -->
                         <?php
-                        $evenementen_query = Helpers::get_latest_custom_posts( 'voorlichting', 6, [], [], 'aanvangsdatum_en_tijd' );
+                        $evenementen_query = Helpers::get_latest_custom_posts(
+                                'voorlichting',
+                                6,
+                                [ [ 'key' => 'inschrijvingsstatus', 'value' => 'geannuleerd', 'compare' => '!=' ] ],
+                                [],
+                                'aanvangsdatum_en_tijd'
+                        );
                         if ( $evenementen_query && $evenementen_query->have_posts() ) :
                             while ( $evenementen_query->have_posts() ) :
                                 $evenementen_query->the_post();
@@ -36,21 +42,21 @@ if ( ! empty( $args ) ) {
                                 <nok-square-block class="nok-bg-darkblue nok-dark-bg-darkestblue nok-text-contrast" data-shadow="false">
                                     <div class="nok-square-block__heading">
                                         <h2 class="nok-fs-3 nok-fs-to-md-2">
-                                            <?= ucfirst(sprintf('%s %s (%s)', $hubspotData['soort'], ucfirst($hubspotData['locatie']), $hubspotData['type'])) ?>
+                                            <?= esc_html( ucfirst(sprintf('%s %s (%s)', $hubspotData['soort'], ucfirst($hubspotData['locatie']), $hubspotData['type'])) ) ?>
                                         </h2>
                                     </div>
                                     <div class="nok-square-block__text">
                                         <?php
                                         printf('<p>%s %s</p>',
                                                 Assets::getIcon('ui_calendar'),
-                                                $hubspotData['timestamp']['niceDateFull']);
+                                                esc_html( $hubspotData['timestamp']['niceDateFull'] ));
                                         printf('<p>%s %s</p>',
                                                 Assets::getIcon('ui_location'),
-                                                ucfirst( $hubspotData['locatie'] ));
+                                                esc_html( ucfirst( $hubspotData['locatie'] ) ));
                                         printf('<p>%s %s - %s uur</p>',
                                                 Assets::getIcon('ui_time'),
-                                                $hubspotData['timestamp']['start_time'],
-                                                $hubspotData['timestamp']['end_time']);
+                                                esc_html( $hubspotData['timestamp']['start_time'] ),
+                                                esc_html( $hubspotData['timestamp']['end_time'] ));
                                         ?>
                                     </div>
                                     <a role="button" href="<?php the_permalink(); ?>" class="nok-button nok-justify-self-start w-100 nok-bg-yellow nok-text-contrast" tabindex="0">

@@ -370,6 +370,14 @@ class TemplateRenderer {
 
 		// Create context with generic overrides
 		$context = new FieldContext($fields, $defaults, $generic_overrides);
+
+		// $design comes from post meta or preview state and is about to become an include path
+		if ( ! preg_match( '/^[a-z0-9_-]+$/', $design ) ) {
+			$this->render_template_error( $design, $template_type );
+
+			return;
+		}
+
 		$template_path = get_theme_file_path( "template-parts/{$template_type}/{$design}.php" );
 
 		if ( ! file_exists( $template_path ) ) {

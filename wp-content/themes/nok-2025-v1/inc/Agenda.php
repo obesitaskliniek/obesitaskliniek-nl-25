@@ -387,7 +387,7 @@ class Agenda {
 				<nok-square-block class="nok-bg-body nok-text-contrast" data-shadow="true">
 					<?php if ( $can_register && function_exists( 'gravity_form' ) ) : ?>
 						<?php gravity_form( $form_id, false, false ); ?>
-					<?php elseif ( !self::is_registrable( $post, $event_data ) ) : ?>
+					<?php elseif ( $is_open && ! self::is_registrable( $post, $event_data ) ) : ?>
 						<p><?php esc_html_e( 'Inschrijven voor dit evenement is niet nodig. U bent van harte welkom op de aangegeven datum en tijd.', THEME_TEXT_DOMAIN ); ?></p>
 					<?php else : ?>
 						<p>
@@ -436,7 +436,11 @@ class Agenda {
 		$week          = sanitize_text_field( wp_unslash( $_GET['week'] ) );
 		$redirect_date = null;
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $week ) ) {
-			$redirect_date = new DateTime( $week, $timezone );
+			[ $week_y, $week_m, $week_d ] = array_map( 'intval', explode( '-', $week ) );
+			// The pattern allows month 13; new DateTime() would throw on it
+			if ( checkdate( $week_m, $week_d, $week_y ) ) {
+				$redirect_date = new DateTime( $week, $timezone );
+			}
 		} elseif ( preg_match( '/^\d{1,2}$/', $week ) ) {
 			$year = isset( $_GET['jaar'] ) && preg_match( '/^\d{4}$/', (string) $_GET['jaar'] )
 				? (int) $_GET['jaar']
@@ -900,14 +904,13 @@ class Agenda {
 				<?php self::render_location_rows( $post, $event_data, $is_online, $compact ); ?>
 			</table>
 
-            <!-- <?= $event_data['inschrijving']; ?> -->
-
             <div class="nok-layout-flex nok-layout-flex-row nok-column-gap-0_5">
                  <?php if ( self::is_registrable( $post, $event_data ) ) : ?>
                 <a href="<?php the_permalink(); ?>#aanmelden"
-                   class="nok-button nok-bg-yellow nok-text-darkerblue w-100 <?= ! $is_open ? 'disabled' : ''; ?>">
+                   class="nok-button nok-bg-yellow nok-text-darkerblue w-100 <?= ! $is_open ? 'disabled' : ''; ?>"<?= ! $is_open ? ' aria-disabled="true"' : ''; ?>>
                     <?php if(!$is_open) {
-                        esc_html_e( $event_data['inschrijving'], THEME_TEXT_DOMAIN );
+                        // setup_hubspot_metadata() has no 'inschrijving' key: status is what both paths share
+                        echo esc_html( ucfirst( (string) ( $event_data['status'] ?? '' ) ?: __( 'Gesloten', THEME_TEXT_DOMAIN ) ) );
                     } else {
                         esc_html_e( 'Aanmelden', THEME_TEXT_DOMAIN );
                     }?>

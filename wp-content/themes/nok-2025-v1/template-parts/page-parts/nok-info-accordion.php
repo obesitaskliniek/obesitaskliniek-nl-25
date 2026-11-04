@@ -40,7 +40,7 @@ $c = $context;
             <?php if ( $c->has( 'accordion_items' ) || $c->has( 'accordion_posts' ) ): ?>
                 <div class="nok-layout-grid nok-layout-grid__1-column <?= $c->accordion_bordered->isTrue('nok-grid-gap-0', '' ); ?>" data-requires="./nok-accordion.mjs" data-require-lazy="true">
 
-                    <div class="<?= $c->accordion_block_colors->raw(); ?> nok-subtle-shadow nok-rounded-border-large nok-p-1"
+                    <div class="<?= $c->accordion_block_colors->attr(); ?> nok-subtle-shadow nok-rounded-border-large nok-p-1"
                          style="display:<?= $c->accordion_framed->isTrue('grid', 'contents' ); ?>;">
                         <?php
                         $accordion_group = 'accordion-group';
@@ -50,7 +50,7 @@ $c = $context;
                         foreach ( $accordion_data as $index => $item ) :
                             if (is_int($item)) :
                                 $post = get_post($item);
-                                if (!$post) continue;
+                                if (!$post || get_post_status($post) !== 'publish' || post_password_required($post)) continue;
 
                                 $item = [
                                         'title'       => get_the_title($post),
@@ -62,7 +62,7 @@ $c = $context;
                             ?>
                             <nok-accordion class="<?= $c->accordion_bordered->isTrue(($index < count($accordion_data) - 1 ? 'nok-border-bottom-1' : '')); ?> <?= $c->accordion_checkmarks->is('checkmarks', 'checkmarks'); ?> <?= $c->accordion_checkmarks->is('question-marks', 'question-marks'); ?>">
                                 <details
-                                        class="<?= $c->accordion_block_colors->raw() ?> nok-rounded-border"
+                                        class="<?= $c->accordion_block_colors->attr() ?> nok-rounded-border"
                                         name="<?= esc_attr( $accordion_group ) ?>" <?= ( $index == 0 && $c->accordion_open_first->isTrue() ) ? 'open' : '' ?>>
                                     <summary class="nok-py-1 nok-px-2 nok-fs-2 nok-fs-to-sm-2 fw-bold" style="--checkmark-color:<?= $c->accordion_checkmarks_colors ?>;">
                                         <?= esc_html( $item['title'] ) ?>

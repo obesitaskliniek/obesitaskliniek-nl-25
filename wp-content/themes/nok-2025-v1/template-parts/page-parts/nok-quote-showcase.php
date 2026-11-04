@@ -107,7 +107,7 @@ $circle_offset = "--circle-offset:" . $c->layout->is( 'left', 'calc(50vw - (var(
                      data-requires="./nok-accordion.mjs" data-require-lazy="true"
                      style="order:<?= $accordion_column_order; ?>">
 
-                    <div class="<?= $c->accordion_block_colors->raw(); ?> nok-subtle-shadow nok-rounded-border-large nok-p-1"
+                    <div class="<?= $c->accordion_block_colors->attr(); ?> nok-subtle-shadow nok-rounded-border-large nok-p-1"
                          style="<?= $c->accordion_framed->isTrue( '', 'display:contents;' ); ?>">
                         <?php
                         $accordion_group = 'accordion-group';
@@ -117,7 +117,7 @@ $circle_offset = "--circle-offset:" . $c->layout->is( 'left', 'calc(50vw - (var(
                         foreach ( $accordion_data as $index => $item ) : ?>
                             <nok-accordion>
                                 <details
-                                        class="<?= $c->accordion_framed->isTrue( 'nok-bg-transparent', $c->accordion_block_colors->raw() ); ?> nok-rounded-border nok-text-contrast"
+                                        class="<?= $c->accordion_framed->isTrue( 'nok-bg-transparent', $c->accordion_block_colors->attr() ); ?> nok-rounded-border nok-text-contrast"
                                         name="<?= esc_attr( $accordion_group ) ?>" <?= ( $index == 0 && $c->accordion_open_first->isTrue() ) ? 'open' : '' ?>>
                                     <summary class="nok-py-1 nok-px-2 nok-fs-3 nok-fs-to-sm-2 fw-bold">
                                         <?= esc_html( $item['title'] ) ?>
@@ -129,7 +129,7 @@ $circle_offset = "--circle-offset:" . $c->layout->is( 'left', 'calc(50vw - (var(
                                         </p>
                                         <?php if ( $button_href ) : ?>
                                             <a href="<?= $button_href ?>" role="button"
-                                               class="nok-button nok-align-self-stretch fill-mobile <?= $c->accordion_button_color->raw(); ?>"
+                                               class="nok-button nok-align-self-stretch fill-mobile <?= $c->accordion_button_color->attr(); ?>"
                                                tabindex="0">
                                                 <span><?= ! empty( trim( $item['button_text'] ) ) ? esc_html( $item['button_text'] ) : $c->accordion_button_text ?></span>
                                                 <?= Assets::getIcon( 'ui_arrow-right-long', 'nok-text-yellow' ) ?>

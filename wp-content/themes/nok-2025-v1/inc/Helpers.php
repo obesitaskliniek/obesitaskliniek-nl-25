@@ -362,14 +362,16 @@ class Helpers {
 
 		// Add timestamp filtering and sorting if field is provided
 		if ( $timestamp_field ) {
-			$args['orderby']    = 'meta_value_num';
+			// The field holds 'Y-m-d H:i:s' strings: compare and sort them as dates, not as numbers
+			$args['orderby']    = 'meta_value';
 			$args['meta_key']   = $timestamp_field;
 			$args['order']      = 'ASC';
 			$args['meta_query'] = array_merge( [
 				[
 					'key'     => $timestamp_field,
-					'value'   => current_time( 'timestamp' ),
-					'compare' => '>='
+					'value'   => current_time( 'mysql' ),
+					'compare' => '>=',
+					'type'    => 'DATETIME',
 				]
 			], $meta_query );
 		} else {
@@ -1344,7 +1346,13 @@ class Helpers {
 		$quote_items = [];
 
 		foreach ( $post_ids as $post_id ) {
-			$post      = get_post( $post_id );
+			$post = get_post( $post_id );
+
+			// A selected story can be deleted or withdrawn later: name, photo and quote must go with it
+			if ( ! $post || get_post_status( $post ) !== 'publish' || post_password_required( $post ) ) {
+				continue;
+			}
+
 			$post_meta = get_post_meta( $post_id );
 
 			// Extract blockquotes from content

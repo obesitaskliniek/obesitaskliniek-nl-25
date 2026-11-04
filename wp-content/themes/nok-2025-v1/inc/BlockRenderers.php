@@ -39,6 +39,11 @@ class BlockRenderers {
 	}
 
 	public function handle_ghost_image( string $block_content, array $block ): string {
+		// loadHTML('') throws ValueError in PHP 8, and core renders an empty block as ''
+		if ( trim( $block_content ) === '' ) {
+			return $block_content;
+		}
+
 		$enable_blur = $block['attrs']['enableBlurBackground'] ?? false;
 
 		if ( ! $enable_blur ) {
@@ -116,6 +121,11 @@ class BlockRenderers {
 	 * @return string Transformed HTML
 	 */
 	public function render_quote_block( string $block_content, array $block ): string {
+		// loadHTML('') throws ValueError in PHP 8, and core renders an empty block as ''
+		if ( trim( $block_content ) === '' ) {
+			return $block_content;
+		}
+
 		$dom = new \DOMDocument();
 		@$dom->loadHTML(
 			mb_convert_encoding( $block_content, 'HTML-ENTITIES', 'UTF-8' ),
@@ -168,6 +178,11 @@ class BlockRenderers {
 	}
 
 	public function render_heading_block( string $block_content, array $block ) {
+		// loadHTML('') throws ValueError in PHP 8, and core renders an empty block as ''
+		if ( trim( $block_content ) === '' ) {
+			return $block_content;
+		}
+
 		// Use DOMDocument (you're already using it for quotes)
 		$dom = new \DOMDocument();
 		@$dom->loadHTML(
@@ -214,6 +229,11 @@ class BlockRenderers {
 	 * // Output: <a class="nok-button nok-bg-darkblue">Text<svg>...</svg></a>
 	 */
 	public function render_button_block( string $block_content, array $block ): string {
+		// loadHTML('') throws ValueError in PHP 8, and core renders an empty block as ''
+		if ( trim( $block_content ) === '' ) {
+			return $block_content;
+		}
+
 		// Extract block attributes
 		$nok_icon          = $block['attrs']['nokIcon'] ?? '';
 		$nok_style         = $block['attrs']['nokStyle'] ?? 'darkblue';

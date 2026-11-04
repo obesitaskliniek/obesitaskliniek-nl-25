@@ -55,7 +55,7 @@ $badge_text  = $is_online ? __( 'Online', THEME_TEXT_DOMAIN ) : __( 'Op locatie'
 			<?php Helpers::render_breadcrumbs(); ?>
 			<h1 class="nok-fs-6"><?= esc_html( "$soort $locatie ($type)" ); ?></h1>
 			<div>
-				<?= ucfirst( $hubspotData['intro'] ); ?>
+				<?= wp_kses_post( ucfirst( $hubspotData['intro'] ) ); ?>
 				<?php if ( ! $is_open ) : ?>
 					<div class="nok-alert nok-bg-yellow nok-p-1 nok-mt-1 nok-rounded-border nok-bg-alpha-10" role="alert">
 						<p>
@@ -80,7 +80,7 @@ $badge_text  = $is_online ? __( 'Online', THEME_TEXT_DOMAIN ) : __( 'Op locatie'
 
 			<!-- Main content -->
 			<div class="baseline-grid nok-order-1 nok-order-lg-0" data-requires="./domule/modules/hnl.baseline-grid.mjs">
-				<?= Helpers::classFirstP( $hubspotData['intro_lang'], 'fw-bold nok-fs-2' ); ?>
+				<?= Helpers::classFirstP( wp_kses_post( $hubspotData['intro_lang'] ), 'fw-bold nok-fs-2' ); ?>
 				<p>
 					De <?= esc_html( $hubspotData['soort'] ); ?> start om <?= esc_html( $timestamp['start_time'] ); ?> en
 					duurt ongeveer <?= esc_html( Helpers::minutesToDutchRounded( (int) $hubspotData['duur'] ) ); ?>,
@@ -88,7 +88,7 @@ $badge_text  = $is_online ? __( 'Online', THEME_TEXT_DOMAIN ) : __( 'Op locatie'
 				</p>
 				<?php if ( ! empty( $hubspotData['onderwerpen'] ) ) : ?>
 					<h2>Onderwerpen</h2>
-					<?= $hubspotData['onderwerpen']; ?>
+					<?= wp_kses_post( $hubspotData['onderwerpen'] ); ?>
 				<?php endif; ?>
 				<h2>Kosten</h2>
 				<p>Deze voorlichting is gratis.</p>

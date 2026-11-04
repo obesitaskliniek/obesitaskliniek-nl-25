@@ -52,13 +52,14 @@ class PreviewSystem {
 				return;
 			}
 
-			// Verify user has permission to edit posts
-			if (!current_user_can('edit_posts')) {
+			$post_id = (int) ($_POST['post_id'] ?? 0);
+
+			// Preview state is served to everyone who loads this post, so require edit rights on this post
+			if (!current_user_can('edit_post', $post_id)) {
 				wp_send_json_error('Insufficient permissions');
 				return;
 			}
 
-			$post_id = (int) $_POST['post_id'];
 			$meta_fields_raw = $_POST['meta_fields'] ?? '';
 
 			if ($post_id && !empty($meta_fields_raw)) {

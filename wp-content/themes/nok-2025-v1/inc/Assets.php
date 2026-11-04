@@ -196,6 +196,11 @@ class Assets {
 	 * @return string Modified SVG with injected attributes
 	 */
 	private function injectSvgAttributes(string $svg, string $class, array $attrs): string {
+		// loadXML('') throws ValueError in PHP 8
+		if (trim($svg) === '') {
+			return $svg;
+		}
+
 		$dom = new \DOMDocument();
 		@$dom->loadXML($svg);
 

@@ -275,7 +275,7 @@ function nok_flat_view_authorized(): bool {
 	}
 
 	$token = isset( $_GET['token'] ) ? $_GET['token'] : '';
-	if ( $token === '' ) {
+	if ( ! is_string( $token ) || $token === '' ) {
 		return false;
 	}
 

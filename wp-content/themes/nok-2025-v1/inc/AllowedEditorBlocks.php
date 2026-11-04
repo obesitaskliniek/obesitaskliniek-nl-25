@@ -124,9 +124,9 @@ class AllowedEditorBlocks {
 	 *
 	 * @param array{core: bool, nok: 'all'|string[], extra?: string[]} $config
 	 *
-	 * @return string[] Allowed block names
+	 * @return string[]|bool Allowed block names, or true when the list would otherwise be empty
 	 */
-	private function resolve_blocks( array $config ): array {
+	private function resolve_blocks( array $config ): array|bool {
 		$blocks = [];
 
 		// Core blocks

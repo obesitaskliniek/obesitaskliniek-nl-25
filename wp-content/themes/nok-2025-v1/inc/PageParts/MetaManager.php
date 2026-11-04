@@ -366,7 +366,10 @@ class MetaManager {
 
 			// If field not found in registry, use default sanitization
 			if ( ! $field_found ) {
-				$sanitized[ $meta_key ] = sanitize_text_field( $meta_value );
+				// design_slug ends up in an include path; keep it the same as on the normal save path
+				$sanitized[ $meta_key ] = $meta_key === 'design_slug'
+					? sanitize_key( $meta_value )
+					: sanitize_text_field( $meta_value );
 			}
 		}
 
@@ -434,8 +437,12 @@ class MetaManager {
 						( $value ? '1' : '0' ) : '0';
 				case 'repeater':
 					return is_string( $value ) ? $value : wp_json_encode( $value );
+				case 'color-selector':
 				case 'icon-selector':
 				case 'select':
+					// Fixed-choice values are class names and slugs that templates print inside
+					// attributes. sanitize_text_field() keeps quotes, so strip what could break out.
+					return str_replace( [ '"', "'", '<', '>', '`', '=' ], '', sanitize_text_field( $value ) );
 				case 'text':
 				default:
 					return sanitize_text_field( $value );

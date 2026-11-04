@@ -20,10 +20,10 @@ get_header('generic');
 nok-bg-white nok-dark-bg-darkestblue nok-text-darkerblue nok-dark-text-white nok-bg-alpha-6 nok-dark-bg-alpha-10">
 			<header class="nok-section__inner nok-mt-0 nok-mb-section-padding">
 				<?php Helpers::render_breadcrumbs(); ?>
-				<h1 class="nok-fs-giant"><?php post_type_archive_title(); ?></h1>
+				<h1 class="nok-fs-giant"><?php is_post_type_archive() ? post_type_archive_title() : single_term_title(); ?></h1>
                 <p class="nok-intro-text">
                     <?php
-                    $intro = NOK2025\V1\Theme::get_archive_intro(get_queried_object()->name, '');
+                    $intro = NOK2025\V1\Theme::get_archive_intro(get_queried_object()?->name ?? '', '');
                     if ($intro) :
                         echo '<div class="archive-intro">' . wpautop( $intro ) . '</div>';
                     endif; ?>
@@ -104,7 +104,7 @@ nok-bg-white nok-dark-bg-darkestblue nok-text-darkerblue nok-dark-text-white nok
 				?>
 
 			<?php else: ?>
-				<p><?php esc_html_e('Geen vestigingen gevonden.', THEME_TEXT_DOMAIN); ?></p>
+				<p><?php esc_html_e('Geen berichten gevonden.', THEME_TEXT_DOMAIN); ?></p>
 			<?php endif; ?>
 		</div>
 	</nok-section>
