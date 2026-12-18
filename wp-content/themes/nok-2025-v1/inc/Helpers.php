@@ -881,13 +881,15 @@ class Helpers {
 	 * Format opening hours into a single-line summary
 	 *
 	 * Creates a condensed summary like "ma-vr 8.30 - 17.00 uur" for use in cards and listings.
-	 * Groups consecutive days with identical hours and handles non-consecutive days with "&".
+	 * Groups days with identical hours (non-consecutive days joined with "&") and lists
+	 * every distinct time slot, comma-separated, ordered by first open day.
 	 *
 	 * Output examples:
 	 * - All weekdays same: "ma-vr 8.30 - 17.00 uur"
 	 * - Wednesday closed: "ma-di & do-vr 8.30 - 17.00 uur"
 	 * - Single day: "ma 9.00 - 17.00 uur"
 	 * - Non-consecutive: "ma-wo & vr 8.30 - 17.00 uur"
+	 * - Differing hours: "ma & do 8.30 - 17.00 uur, di 8.30 - 21.30 uur"
 	 *
 	 * @param string $opening_hours_json JSON string of opening hours
 	 * @return string Single-line summary or empty string if no valid hours
@@ -940,65 +942,20 @@ class Helpers {
 			}
 		}
 
-		// Group consecutive days with same hours
-		$groups = [];
-		$current_group = null;
-		$current_time = null;
-
-		foreach ( $weekday_keys as $index => $day_key ) {
+		// Collect open days per distinct time slot. $weekday_keys is iterated in
+		// week order, so both the slots (by first open day) and the days within
+		// each slot end up chronologically ordered.
+		$days_by_time = [];
+		foreach ( $weekday_keys as $day_key ) {
 			$time = $day_times[ $day_key ];
-
-			if ( $time === null ) {
-				// Day is closed - end current group if any
-				if ( $current_group !== null ) {
-					$groups[] = [ 'days' => $current_group, 'time' => $current_time ];
-					$current_group = null;
-					$current_time = null;
-				}
-				continue;
-			}
-
-			if ( $current_time === $time ) {
-				// Same hours, extend group
-				$current_group[] = $day_key;
-			} else {
-				// Different hours - save previous group and start new one
-				if ( $current_group !== null ) {
-					$groups[] = [ 'days' => $current_group, 'time' => $current_time ];
-				}
-				$current_group = [ $day_key ];
-				$current_time = $time;
+			if ( $time !== null ) {
+				$days_by_time[ $time ][] = $day_key;
 			}
 		}
 
-		// Don't forget the last group
-		if ( $current_group !== null ) {
-			$groups[] = [ 'days' => $current_group, 'time' => $current_time ];
-		}
-
-		if ( empty( $groups ) ) {
+		if ( empty( $days_by_time ) ) {
 			return '';
 		}
-
-		// Merge groups with same hours (for non-consecutive days)
-		$merged = [];
-		foreach ( $groups as $group ) {
-			$found = false;
-			foreach ( $merged as &$m ) {
-				if ( $m['time'] === $group['time'] ) {
-					$m['days'] = array_merge( $m['days'], $group['days'] );
-					$found = true;
-					break;
-				}
-			}
-			if ( ! $found ) {
-				$merged[] = $group;
-			}
-		}
-
-		// Format output - find most common time (for simplicity, use first/largest group)
-		usort( $merged, fn( $a, $b ) => count( $b['days'] ) - count( $a['days'] ) );
-		$primary = $merged[0];
 
 		// Format day ranges from array of day keys
 		$format_day_range = function( array $days ) use ( $day_abbrevs, $weekday_keys ): string {
@@ -1039,15 +996,20 @@ class Helpers {
 			return $hour . '.' . $minute;
 		};
 
-		$day_part = $format_day_range( $primary['days'] );
-		list( $opens, $closes ) = explode( '-', $primary['time'] );
+		// Every time slot is listed: a summary that drops a slot makes the days
+		// in it look closed.
+		$summaries = [];
+		foreach ( $days_by_time as $time => $days ) {
+			list( $opens, $closes ) = explode( '-', $time );
+			$summaries[] = sprintf(
+				'%s %s - %s uur',
+				$format_day_range( $days ),
+				$format_time( $opens ),
+				$format_time( $closes )
+			);
+		}
 
-		return sprintf(
-			'%s %s - %s uur',
-			$day_part,
-			$format_time( $opens ),
-			$format_time( $closes )
-		);
+		return implode( ', ', $summaries );
 	}
 
 	/**
